@@ -72,6 +72,7 @@ export function registerSceneTypes(world) {
     filter: new Field(typeidGeneric(HandleSnapshot, [SceneFilter]), true)
   }))
   registry.get(SceneInstance)?.setMethod(SceneInstance.toSnapshot)
+  registry.get(SceneInstance)?.setMethod(SceneInstance.fromSnapshot)
   registry.get(SceneInstance)?.setAttribute(new SnapshotType(typeid(SceneInstanceSnapshot)))
 
   registry.register(SceneInstanceSnapshot, new StructInfo({

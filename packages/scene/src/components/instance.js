@@ -140,6 +140,21 @@ export class SceneInstance {
       instance.filter && Handle.toSnapshot(instance.filter, world)
     )
   }
+
+  /**
+   * Restores a live {@linkcode SceneInstance} from a snapshot.
+   *
+   * @param {SceneInstanceSnapshot} snapshot
+   * @param {World} world
+   * @param {AssetId} [sceneAssetId]
+   * @returns {SceneInstance}
+   */
+  static fromSnapshot(snapshot, world, sceneAssetId) {
+    return new SceneInstance(
+      /** @type {Handle<Scene>} */(Handle.fromSnapshot(snapshot.handle, world, sceneAssetId)),
+      /** @type {Handle<SceneFilter> | undefined} */(snapshot.filter && Handle.fromSnapshot(snapshot.filter, world, sceneAssetId))
+    )
+  }
 }
 
 /**
@@ -203,21 +218,6 @@ export class SceneInstanceSnapshot {
   constructor(handle, filter) {
     this.handle = handle
     this.filter = filter
-  }
-
-  /**
-   * Restores a live {@linkcode SceneInstance} from a snapshot.
-   *
-   * @param {SceneInstanceSnapshot} snapshot
-   * @param {World} world
-   * @param {AssetId} [sceneAssetId]
-   * @returns {SceneInstance}
-   */
-  static fromSnapshot(snapshot, world, sceneAssetId) {
-    return new SceneInstance(
-      /** @type {Handle<Scene>} */(Handle.fromSnapshot(snapshot.handle, world, sceneAssetId)),
-      /** @type {Handle<SceneFilter> | undefined} */(snapshot.filter && Handle.fromSnapshot(snapshot.filter, world, sceneAssetId))
-    )
   }
 
   /**
