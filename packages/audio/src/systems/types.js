@@ -84,6 +84,7 @@ export function registerAudioTypes(world) {
   registry.get(AudioPlayer)?.setMethod(AudioPlayer.clone)
   registry.get(AudioPlayer)?.setMethod(AudioPlayer.default)
   registry.get(AudioPlayer)?.setMethod(AudioPlayer.toSnapshot)
+  registry.get(AudioPlayer)?.setMethod(AudioPlayer.fromSnapshot)
   registry.get(AudioPlayer)?.setAttribute(new SnapshotType(typeid(AudioPlayerSnapshot)))
   registry.register(AudioPlayerSnapshot, new StructInfo({
     sourceNode: new Field(typeid(Number), true),

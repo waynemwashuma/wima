@@ -144,6 +144,25 @@ export class AudioPlayer {
       player.audio && Handle.toSnapshot(player.audio, world)
     )
   }
+
+  /**
+   * Restores an {@linkcode AudioPlayer} from a snapshot.
+   *
+   * @param {AudioPlayerSnapshot} snapshot - Snapshot being restored.
+   * @param {World} world - World used to restore the optional handle.
+   * @param {AssetId} [sceneAssetId] - Scene ID for a numeric handle locator.
+   * @returns {AudioPlayer} Restored player state.
+   */
+  static fromSnapshot(snapshot, world, sceneAssetId) {
+    const player = new AudioPlayer({
+      attach: snapshot.attach,
+      audio: /** @type {Handle<Audio>} */(snapshot.audio && Handle.fromSnapshot(snapshot.audio, world, sceneAssetId))
+    })
+
+    player.sourceNode = snapshot.sourceNode
+
+    return player
+  }
 }
 
 /**
@@ -224,32 +243,6 @@ export class AudioPlayerSnapshot {
     this.sourceNode = sourceNode
     this.attach = attach
     this.audio = audio
-  }
-
-  /**
-   * Restores an {@linkcode AudioPlayer} from this snapshot.
-   *
-   * `attach` and `sourceNode` are copied into the new component, but no graph
-   * slot, native source, or graph edge is rebuilt. If `audio` is present,
-   * restoration follows {@linkcode Handle#fromSnapshot}: path-backed
-   * data uses the world's asset server, while a numeric scene-local locator
-   * needs `sceneAssetId` and a matching scene mapping. An unmapped numeric
-   * locator leaves the restored player's `audio` undefined.
-   *
-   * @param {AudioPlayerSnapshot} snapshot - Snapshot being restored.
-   * @param {World} world - World used to restore the optional handle.
-   * @param {AssetId} [sceneAssetId] - Scene ID for a numeric handle locator.
-   * @returns {AudioPlayer} Restored player state.
-   */
-  static fromSnapshot(snapshot, world, sceneAssetId) {
-    const player = new AudioPlayer({
-      attach: snapshot.attach,
-      audio: /** @type {Handle<Audio>} */(snapshot.audio && Handle.fromSnapshot(snapshot.audio, world, sceneAssetId))
-    })
-
-    player.sourceNode = snapshot.sourceNode
-
-    return player
   }
 
   /**
