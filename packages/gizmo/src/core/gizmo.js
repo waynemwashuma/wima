@@ -536,6 +536,7 @@ export class Gizmo2D {
     if (vertices.length < 3) return this
 
     const positions = [vertices[0], vertices[1], vertices[2]]
+
     for (let i = 1; i < vertices.length - 2; i++) {
       positions.push(vertices[i + 1], vertices[0], vertices[i + 1], vertices[i + 2])
     }
@@ -563,18 +564,23 @@ export class Gizmo2D {
   capsule(radius = 1, halfLength = 1, color = Color.WHITE, resolution = 16) {
     const positions = [
       new Vector2(radius, -halfLength),
-      new Vector2(radius, halfLength),
+      new Vector2(radius, halfLength)
     ]
 
     for (let i = 1; i <= resolution; i++) {
       const angle = Math.PI * i / resolution
-      positions.push(Vector2.fromAngle(angle).multiplyScalar(radius).add(new Vector2(0, halfLength)))
+
+      positions.push(Vector2.fromAngle(angle).multiplyScalar(radius)
+        .add(new Vector2(0, halfLength)))
     }
 
     positions.push(new Vector2(-radius, -halfLength))
+
     for (let i = 1; i <= resolution; i++) {
       const angle = Math.PI + Math.PI * i / resolution
-      positions.push(Vector2.fromAngle(angle).multiplyScalar(radius).add(new Vector2(0, -halfLength)))
+
+      positions.push(Vector2.fromAngle(angle).multiplyScalar(radius)
+        .add(new Vector2(0, -halfLength)))
     }
 
     this.polyline(positions, color)
@@ -594,18 +600,23 @@ export class Gizmo2D {
   fillCapsule(radius = 1, halfLength = 1, color = Color.WHITE, resolution = 16) {
     const boundary = [
       new Vector2(radius, -halfLength),
-      new Vector2(radius, halfLength),
+      new Vector2(radius, halfLength)
     ]
 
     for (let i = 1; i <= resolution; i++) {
       const angle = Math.PI * i / resolution
-      boundary.push(Vector2.fromAngle(angle).multiplyScalar(radius).add(new Vector2(0, halfLength)))
+
+      boundary.push(Vector2.fromAngle(angle).multiplyScalar(radius)
+        .add(new Vector2(0, halfLength)))
     }
 
     boundary.push(new Vector2(-radius, -halfLength))
+
     for (let i = 1; i < resolution; i++) {
       const angle = Math.PI + Math.PI * i / resolution
-      boundary.push(Vector2.fromAngle(angle).multiplyScalar(radius).add(new Vector2(0, -halfLength)))
+
+      boundary.push(Vector2.fromAngle(angle).multiplyScalar(radius)
+        .add(new Vector2(0, -halfLength)))
     }
 
     return this.fillPolygon([Vector2.Zero.clone(), ...boundary, boundary[0]], color)
@@ -624,9 +635,9 @@ export class Gizmo2D {
         new Vector2(-base / 2, -height / 2),
         new Vector2(base / 2, -height / 2),
         new Vector2(base / 2 * baseRatio, height / 2),
-        new Vector2(-base / 2, -height / 2),
+        new Vector2(-base / 2, -height / 2)
       ],
-      color,
+      color
     )
 
     return this
@@ -645,7 +656,7 @@ export class Gizmo2D {
     return this.fillPolygon([
       new Vector2(-base / 2, -height / 2),
       new Vector2(base / 2, -height / 2),
-      new Vector2(base / 2 * baseRatio, height / 2),
+      new Vector2(base / 2 * baseRatio, height / 2)
     ], color)
   }
 
@@ -661,6 +672,7 @@ export class Gizmo2D {
     color = Color.RED.clone()
   ) {
     const directionLength = direction.magnitude()
+
     if (directionLength === 0 || length === 0) return this
 
     const normalizedDirection = Vector2.normalize(direction)
@@ -669,11 +681,11 @@ export class Gizmo2D {
     const headWidth = headLength * 0.6
     const headBase = Vector2.multiplyScalar(
       normalizedDirection,
-      length - Math.sign(length) * headLength,
+      length - Math.sign(length) * headLength
     )
     const headOffset = new Vector2(
       -normalizedDirection.y * headWidth,
-      normalizedDirection.x * headWidth,
+      normalizedDirection.x * headWidth
     )
 
     this.polyline([
@@ -682,7 +694,7 @@ export class Gizmo2D {
       Vector2.add(headBase, headOffset),
       tip,
       Vector2.subtract(headBase, headOffset),
-      headBase,
+      headBase
     ], color)
 
     return this
@@ -806,7 +818,7 @@ export class Gizmo2D {
       new Vector2(-halfWidth, -halfHeight),
       new Vector2(-halfWidth, halfHeight),
       new Vector2(halfWidth, halfHeight),
-      new Vector2(halfWidth, -halfHeight),
+      new Vector2(halfWidth, -halfHeight)
     ], color)
   }
 

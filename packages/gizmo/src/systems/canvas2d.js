@@ -143,12 +143,15 @@ export function genenerateDrawGizmo2Dsystem(label) {
 
     // Render filled triangle strips.
     let fillStart = 0
+
     for (let i = 0; i <= gizmo.buffer.fillPositions.length; i += 1) {
       const position = gizmo.buffer.fillPositions[i]
       const isEnd = i === gizmo.buffer.fillPositions.length || isNaN(position.x)
+
       if (!isEnd) continue
 
       const color = gizmo.buffer.fillColors[fillStart]
+
       if (color && i - fillStart >= 3) {
         context.fillStyle = `rgba(${color.r * 255},${color.g * 255},${color.b * 255},${color.a})`
         context.beginPath()
