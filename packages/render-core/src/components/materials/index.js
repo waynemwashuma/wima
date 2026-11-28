@@ -79,6 +79,18 @@ export class BasicMaterialInstance extends MaterialInstance {
   static toSnapshot(instance, world) {
     return new BasicMaterialInstanceSnapshot(Handle.toSnapshot(instance.handle, world))
   }
+
+  /**
+   * Restores a live {@linkcode BasicMaterialInstance} from a snapshot.
+   *
+   * @param {BasicMaterialInstanceSnapshot} snapshot - Snapshot being restored.
+   * @param {World} world - World containing the asset server and scene mapping.
+   * @param {AssetId} [sceneAssetId] - Owning scene ID for a scene-local handle.
+   * @returns {BasicMaterialInstance} Restored material component.
+   */
+  static fromSnapshot(snapshot, world, sceneAssetId) {
+    return new BasicMaterialInstance(/** @type {Handle<BasicMaterial>} */(Handle.fromSnapshot(snapshot.handle, world, sceneAssetId)))
+  }
 }
 
 /**
@@ -128,24 +140,6 @@ export class BasicMaterialInstanceSnapshot {
    */
   constructor(handle) {
     this.handle = handle
-  }
-
-  /**
-   * Restores a {@linkcode BasicMaterialInstance} from this persistence data.
-   *
-   * Path-backed snapshots are restored through the world's
-   * {@linkcode AssetServer}. Numeric snapshots require `sceneAssetId` and a
-   * matching scene asset mapping. If that mapping is unavailable, nested
-   * restoration returns `undefined`, and this method still constructs a
-   * component whose handle is `undefined`.
-   *
-   * @param {BasicMaterialInstanceSnapshot} snapshot - Snapshot being restored.
-   * @param {World} world - World containing the {@linkcode AssetServer} and, when needed, the scene asset mapping.
-   * @param {AssetId} [sceneAssetId] - Owning scene asset ID for a scene-local numeric handle snapshot.
-   * @returns {BasicMaterialInstance} Restored material component.
-   */
-  static fromSnapshot(snapshot, world, sceneAssetId) {
-    return new BasicMaterialInstance(/** @type {Handle<BasicMaterial>} */(Handle.fromSnapshot(snapshot.handle, world, sceneAssetId)))
   }
 
   /**

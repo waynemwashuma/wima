@@ -152,6 +152,7 @@ export function registerRenderCoreTypes(world) {
   registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.copy)
   registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.clone)
   registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.toSnapshot)
+  registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.fromSnapshot)
   registry.get(BasicMaterialInstance)?.setAttribute(new SnapshotType(typeid(BasicMaterialInstanceSnapshot)))
   registry.register(BasicMaterialInstanceSnapshot, new StructInfo({
     handle: new Field(typeidGeneric(HandleSnapshot, [BasicMaterial]))
