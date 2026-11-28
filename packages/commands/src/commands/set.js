@@ -11,6 +11,7 @@ import { warnOnce } from '@wimaengine/logger'
  * still observe the change.
  */
 export class SetComponentCommand extends Command {
+
   /** @type {EntityHandle} */
   entity
 
@@ -41,10 +42,12 @@ export class SetComponentCommand extends Command {
   execute(world) {
     if (this.path.length === 0) {
       world.insert(this.entity, [this.value])
+
       return
     }
 
     const component = world.get(this.entity, this.componentType)
+
     if (component === null || component === undefined) return
 
     setValueAtPath(component, this.path, this.value)
@@ -58,6 +61,7 @@ export class SetComponentCommand extends Command {
  * resource in place.
  */
 export class SetResourceCommand extends Command {
+
   /** @type {TypeId} */
   resourceType
 
@@ -83,10 +87,12 @@ export class SetResourceCommand extends Command {
   execute(world) {
     if (this.path.length === 0) {
       world.setResourceByTypeId(this.resourceType, this.value)
+
       return
     }
 
     const resource = world.getOptionalResourceByTypeId(this.resourceType)
+
     if (resource === undefined) return
 
     setValueAtPath(resource, this.path, this.value)
@@ -102,21 +108,28 @@ export class SetResourceCommand extends Command {
  */
 export function setValueAtPath(target, path, value) {
   let current = target
+
   for (let index = 0; index < path.length - 1; index += 1) {
-    const segment = /**@type {number | string}*/(path[index])
-    const next = current instanceof Map
-      ? current.get(segment)
-      : typeof current === 'object' && current !== null
-        ? Reflect.get(current, segment)
-        : undefined
+    const segment = /** @type {number | string}*/(path[index])
+    let next
+
+    if (current instanceof Map) {
+      next = current.get(segment)
+    } else if (typeof current === 'object' && current !== null) {
+      next = Reflect.get(current, segment)
+    }
+
     if (next === undefined || next === null) {
       warnOnce(`Cannot resolve value path \`${formatPath(path)}\`.`)
+
       return
     }
+
     current = next
   }
 
   const segment = path[path.length - 1]
+
   if (segment === undefined) return
   if (current instanceof Map) {
     current.set(segment, value)
@@ -137,4 +150,3 @@ export function setValueAtPath(target, path, value) {
 function formatPath(path) {
   return path.join('/')
 }
-
