@@ -110,6 +110,18 @@ export class Meshed {
   static toSnapshot(meshed, world) {
     return new MeshedSnapshot(Handle.toSnapshot(meshed.handle, world))
   }
+
+  /**
+   * Restores a live {@linkcode Meshed} component from a snapshot.
+   *
+   * @param {MeshedSnapshot} snapshot - Snapshot being restored.
+   * @param {World} world - World used to restore the handle.
+   * @param {AssetId} [sceneAssetId] - Owning scene ID for a scene-local handle index.
+   * @returns {Meshed} Component wrapping the restored handle.
+   */
+  static fromSnapshot(snapshot, world, sceneAssetId) {
+    return new Meshed(/** @type {Handle<Mesh>} */(Handle.fromSnapshot(snapshot.handle, world, sceneAssetId)))
+  }
 }
 
 /**
@@ -146,31 +158,6 @@ export class MeshedSnapshot {
    */
   constructor(handle) {
     this.handle = handle
-  }
-
-  /**
-   * Restores a live {@linkcode Meshed} component from this persistence data.
-   *
-   * This delegates to {@linkcode Handle#fromSnapshot} and requires the
-   * world to contain an {@linkcode AssetServer} resource. A string locator uses
-   * the server to load or reserve the asset; a numeric locator requires
-   * `sceneAssetId` and a matching scene asset mapping. If nested restoration
-   * returns `undefined`, this method still returns a {@linkcode Meshed} whose
-   * handle is `undefined`; a missing server or asset pool throws.
-   *
-   * @example
-   * ```js
-   * const serial = MeshedSnapshot.serialize(Meshed.toSnapshot(meshed, world))
-   * const restored = Meshed.fromSnapshot(MeshedSnapshot.deserialize(serial), world, sceneAssetId)
-   * ```
-   *
-   * @param {MeshedSnapshot} snapshot - Snapshot being restored.
-   * @param {World} world - World used to restore the handle.
-   * @param {AssetId} [sceneAssetId] - Owning scene ID for a scene-local handle index.
-   * @returns {Meshed} Component wrapping the restored handle; an unmapped numeric index produces a component whose handle is `undefined`.
-   */
-  static fromSnapshot(snapshot, world, sceneAssetId) {
-    return new Meshed(/** @type {Handle<Mesh>} */(Handle.fromSnapshot(snapshot.handle, world, sceneAssetId)))
   }
 
   /**

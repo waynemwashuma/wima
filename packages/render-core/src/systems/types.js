@@ -137,6 +137,7 @@ export function registerRenderCoreTypes(world) {
   registry.get(Meshed)?.setMethod(Meshed.copy)
   registry.get(Meshed)?.setMethod(Meshed.clone)
   registry.get(Meshed)?.setMethod(Meshed.toSnapshot)
+  registry.get(Meshed)?.setMethod(Meshed.fromSnapshot)
   registry.get(Meshed)?.setAttribute(new SnapshotType(typeid(MeshedSnapshot)))
   registry.register(MeshedSnapshot, new StructInfo({
     handle: new Field(typeidGeneric(HandleSnapshot, [Mesh]))
