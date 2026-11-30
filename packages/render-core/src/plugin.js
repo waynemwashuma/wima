@@ -15,6 +15,7 @@ import { typeidGeneric, typeid } from '@wimaengine/type'
 import { Mesh, Shader, Image, BasicMaterial } from './assets'
 import {
   BasicMaterialInstance,
+  BasicMaterialInstanceSnapshot,
   Meshed,
   removeMeshedHandle
 } from './components'
@@ -150,7 +151,8 @@ export class RenderCorePlugin extends Plugin {
       }))
       .registerPlugin(new MaterialInstancePlugin({
         asset: BasicMaterial,
-        component: BasicMaterialInstance
+        component: BasicMaterialInstance,
+        snapshot: BasicMaterialInstanceSnapshot
       }))
       .setResourceAlias(typeidGeneric(Assets, [Image]), ImageAssets)
       .setResourceAlias(typeidGeneric(Assets, [Mesh]), MeshAssets)

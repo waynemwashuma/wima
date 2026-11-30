@@ -13,7 +13,7 @@ import { Vector2 } from '@wimaengine/math'
 import { EnumInfo, Field, MapInfo, OpaqueInfo, StructInfo, TypeRegistry } from '@wimaengine/reflect'
 import { setTypeId, typeid, typeidGeneric } from '@wimaengine/type'
 import { BasicMaterial, Image, Material, Mesh, Shader } from '../assets'
-import { BasicMaterialInstance, BasicMaterialInstanceSnapshot, Camera, Meshed, MeshedSnapshot, RenderLists2D, RenderLists3D } from '../components'
+import { Camera, Meshed, MeshedSnapshot, RenderLists2D, RenderLists3D } from '../components'
 import { MeshAttributeData, Projection, ShaderStage } from '../core'
 
 /* eslint-disable jsdoc/check-tag-names */
@@ -33,11 +33,8 @@ import { MeshAttributeData, Projection, ShaderStage } from '../core'
  *   {@linkcode MapInfo} using `typeid(String)` and `typeid(MeshAttributeData)`.
  * - `shaderStageId` is `setTypeId('ShaderStage')` and is registered with
  *   {@linkcode EnumInfo} for {@linkcode ShaderStage}.
- * - `basicMaterialHandleId` is
- *   `typeidGeneric(Handle, [BasicMaterial])`, whose value is the exact ID
- *   `Handle<BasicMaterial>` used by the {@linkcode BasicMaterialInstance} handle
- *   field. This function creates the field ID; the material registration
- *   system supplies its handle metadata.
+ * The material registration system creates the typed material-handle IDs and
+ * component metadata for each material instance.
  *
  * The constructor-backed entries use {@linkcode TypeRegistry#register} with
  * {@linkcode StructInfo}, except for the render lists, which use
@@ -51,8 +48,6 @@ import { MeshAttributeData, Projection, ShaderStage } from '../core'
  * - {@linkcode BasicMaterial}: `color: typeid(Color)`.
  * - {@linkcode Meshed}: `handle: typeidGeneric(Handle, [Mesh])`.
  * - {@linkcode MeshedSnapshot}: `handle: typeid(HandleSnapshot)`.
- * - {@linkcode BasicMaterialInstance}: `handle: basicMaterialHandleId`.
- * - {@linkcode BasicMaterialInstanceSnapshot}: `handle: typeid(HandleSnapshot)`.
  * - {@linkcode Camera}: `projection: typeid(Projection)`, `near: typeid(Number)`,
  *   `far: typeid(Number)`.
  * - {@linkcode RenderLists2D} and {@linkcode RenderLists3D}: opaque metadata entries.
@@ -63,10 +58,7 @@ import { MeshAttributeData, Projection, ShaderStage } from '../core'
  * {@linkcode Mesh}, {@linkcode Shader}, and {@linkcode BasicMaterial} each get
  * `serialize`, `deserialize`, and `default`;
  * {@linkcode Meshed} gets `copy`, `clone`, `toSnapshot`, and `fromSnapshot`;
- * {@linkcode MeshedSnapshot} gets `serialize` and `deserialize`;
- * {@linkcode BasicMaterialInstance} gets `copy`, `clone`, `toSnapshot`, and
- * `fromSnapshot`; {@linkcode BasicMaterialInstanceSnapshot} gets
- * `serialize` and `deserialize`; and {@linkcode Camera},
+ * {@linkcode MeshedSnapshot} gets `serialize` and `deserialize`; and {@linkcode Camera},
  * {@linkcode RenderLists2D}, and {@linkcode RenderLists3D} each get `copy`, `clone`,
  * `serialize`, and `deserialize`.
  *
@@ -90,7 +82,6 @@ export function registerRenderCoreTypes(world) {
 
   const meshAttributeMapId = typeidGeneric(Map, [String, MeshAttributeData])
   const shaderStageId = setTypeId('ShaderStage')
-  const basicMaterialHandleId = typeidGeneric(Handle, [BasicMaterial])
 
   registry.registerTypeId(meshAttributeMapId, new MapInfo(typeid(String), typeid(MeshAttributeData)))
   registry.registerTypeId(shaderStageId, new EnumInfo(ShaderStage))
@@ -146,21 +137,6 @@ export function registerRenderCoreTypes(world) {
   registry.get(MeshedSnapshot)?.setMethod(MeshedSnapshot.deserialize)
   registry.get(MeshedSnapshot)?.setMethod(MeshedSnapshot.default)
   registry.get(MeshedSnapshot)?.setAttribute(new LiveType(typeid(Meshed)))
-  registry.register(BasicMaterialInstance, new StructInfo({
-    handle: new Field(basicMaterialHandleId)
-  }))
-  registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.copy)
-  registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.clone)
-  registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.toSnapshot)
-  registry.get(BasicMaterialInstance)?.setMethod(BasicMaterialInstance.fromSnapshot)
-  registry.get(BasicMaterialInstance)?.setAttribute(new SnapshotType(typeid(BasicMaterialInstanceSnapshot)))
-  registry.register(BasicMaterialInstanceSnapshot, new StructInfo({
-    handle: new Field(typeidGeneric(HandleSnapshot, [BasicMaterial]))
-  }))
-  registry.get(BasicMaterialInstanceSnapshot)?.setMethod(BasicMaterialInstanceSnapshot.serialize)
-  registry.get(BasicMaterialInstanceSnapshot)?.setMethod(BasicMaterialInstanceSnapshot.deserialize)
-  registry.get(BasicMaterialInstanceSnapshot)?.setMethod(BasicMaterialInstanceSnapshot.default)
-  registry.get(BasicMaterialInstanceSnapshot)?.setAttribute(new LiveType(typeid(BasicMaterialInstance)))
   registry.register(Camera, new StructInfo({
     projection: new Field(typeid(Projection)),
     near: new Field(typeid(Number)),
@@ -224,9 +200,10 @@ export function registerRenderCoreTypes(world) {
  * @template {Material} U
  * @param {Constructor<T>} component - Component constructor whose handle field is reflected.
  * @param {Constructor<U>} material - Material asset constructor used for the typed handle ID.
+ * @param {Constructor | undefined} [snapshot] - Optional snapshot constructor for the component.
  * @returns {SystemFunc} Startup system that registers the component and handle metadata.
  */
-export function registerMaterialTypes(component, material) {
+export function registerMaterialTypes(component, material, snapshot) {
   return function registerMaterialTypes(world) {
     const registry = world.getResource(TypeRegistry)
 
@@ -246,6 +223,30 @@ export function registerMaterialTypes(component, material) {
     }
     if ('clone' in component && typeof component.clone === 'function') {
       registry.get(component)?.setMethod(component.clone)
+    }
+    if ('toSnapshot' in component && typeof component.toSnapshot === 'function') {
+      registry.get(component)?.setMethod(component.toSnapshot)
+    }
+    if ('fromSnapshot' in component && typeof component.fromSnapshot === 'function') {
+      registry.get(component)?.setMethod(component.fromSnapshot)
+    }
+    if (snapshot) {
+      registry.get(component)?.setAttribute(new SnapshotType(typeid(snapshot)))
+      registry.register(snapshot, new StructInfo({
+        handle: new Field(typeidGeneric(HandleSnapshot, [material]))
+      }))
+
+      if ('serialize' in snapshot && typeof snapshot.serialize === 'function') {
+        registry.get(snapshot)?.setMethod(snapshot.serialize)
+      }
+      if ('deserialize' in snapshot && typeof snapshot.deserialize === 'function') {
+        registry.get(snapshot)?.setMethod(snapshot.deserialize)
+      }
+      if ('default' in snapshot && typeof snapshot.default === 'function') {
+        registry.get(snapshot)?.setMethod(snapshot.default)
+      }
+
+      registry.get(snapshot)?.setAttribute(new LiveType(typeid(component)))
     }
     if ('serialize' in component && typeof component.serialize === 'function') {
       registry.get(component)?.setMethod(component.serialize)

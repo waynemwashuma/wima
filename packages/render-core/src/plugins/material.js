@@ -68,6 +68,14 @@ export class MaterialInstancePlugin extends Plugin {
   asset
 
   /**
+   * Optional snapshot constructor for the material component.
+   *
+   * @readonly
+   * @type {Constructor | undefined}
+   */
+  snapshot
+
+  /**
    * Creates a plugin for one material asset/component pair.
    *
    * The constructors are stored for {@linkcode MaterialInstancePlugin#register};
@@ -75,10 +83,11 @@ export class MaterialInstancePlugin extends Plugin {
    *
    * @param {MaterialPluginOptions<T>} param0 - Material asset and component constructors.
    */
-  constructor({ component, asset }) {
+  constructor({ component, asset, snapshot }) {
     super()
     this.asset = asset
     this.component = component
+    this.snapshot = snapshot
   }
 
   /**
@@ -103,7 +112,7 @@ export class MaterialInstancePlugin extends Plugin {
    * @returns {void}
    */
   register(app) {
-    const { asset, component } = this
+    const { asset, component, snapshot } = this
 
     app
       .setComponentHooks(component, new ComponentHooks(
@@ -114,7 +123,7 @@ export class MaterialInstancePlugin extends Plugin {
         schedule: AppSchedule.Startup,
         systemGroup: CoreSystems.Start,
         label: `registerMaterialTypes<${typeid(asset)}>`,
-        system: registerMaterialTypes(component, asset)
+        system: registerMaterialTypes(component, asset, snapshot)
       })
       .registerSystem({
         schedule: AppSchedule.Update,
@@ -175,4 +184,5 @@ export class MaterialInstancePlugin extends Plugin {
  * @typedef MaterialPluginOptions
  * @property {Constructor<MaterialInstance<T>>} component - Component constructor that stores the material handle.
  * @property {Constructor<T>} asset - Material asset constructor associated with the component.
+ * @property {Constructor | undefined} [snapshot] - Optional snapshot constructor for the component.
  */
